@@ -1,0 +1,18 @@
+# ProductOS has no login, so the dashboard is only reachable from this computer.
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: productos, POSTGRES_PASSWORD: productos, POSTGRES_DB: productos }
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U productos"], interval: 3s, retries: 20 }
+  backend:
+    build: ./backend
+    env_file: [{ path: .env, required: false }]
+    environment: { DATABASE_URL: "postgresql+psycopg://productos:productos@db:5432/productos" }
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"], interval: 5s, retries: 20 }
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { backend: { condition: service_healthy } }
+volumes: { data: {} }
