@@ -3,13 +3,14 @@ import re
 from collections import Counter, defaultdict
 
 THEMES = {
-    "reliability": ("Reliability and errors", r"crash|error|fail|broken|bug|stuck|timed? ?out|not work|doesn.?t work|never finish|lost my work|freez|down again"),
+    "reliability": ("Reliability and errors", r"crash|error|fail|broken|bug|stuck|timed? ?out|not work|doesn.?t work|never finish|lost my work|freez|down again|technical (issue|problem)"),
     "performance": ("Speed", r"\bslow|\blag|takes (too long|forever)|waiting"),
     "output_quality": ("Quality of results", r"generic|repetitive|inaccurate|wrong (answer|result)|does not sound|doesn.?t sound|low quality|irrelevant"),
     "usability": ("Ease of use", r"confus|could ?n.?t find|could not find|hard to (use|find)|unclear|complicated|not intuitive"),
     "onboarding": ("Getting started", r"onboard|get(ting)? started|first time|tutorial|set ?up"),
     "pricing": ("Price and limits", r"expensive|pric(e|ing)|cost|credits?|too low|afford|cheaper|limit"),
-    "billing": ("Billing and refunds", r"refund|charged|invoice|billing|cancel"),
+    "billing": ("Billing and refunds", r"refund|charged|invoice|billing|cancel|payment (method|option)"),
+    "trust": ("Trust and security", r"\btrust|securit|\bscam|\bfraud|\bfake\b|legit"),
     "integrations": ("Integrations", r"integrat|zapier|\bapi\b|connect (to|with)|webhook"),
     "export": ("Export and sharing", r"export|download|google docs|\bpdf\b"),
     "support": ("Customer support", r"support (team|never)|no (reply|response)|customer service"),
@@ -18,7 +19,7 @@ THEMES = {
 _THEME = {k: re.compile(p, re.I) for k, (_, p) in THEMES.items()}
 POS = re.compile(r"\b(love|great|amazing|excellent|helpful|easy|awesome|fantastic|perfect|good|best|saves?|like)\b", re.I)
 NEG = re.compile(r"\b(hate|bad|terrible|awful|worst|useless|annoying|frustrat\w*|confus\w*|expensive|fail\w*|crash\w*|error\w*|broken|"
-                 r"bug\w*|stuck|slow|generic|repetitive|lost|poor|disappoint\w*|cannot|couldn.?t|could not|unusable|never|timed out|too low)\b", re.I)
+                 r"bug\w*|stuck|slow|generic|repetitive|lost|poor|disappoint\w*|cannot|couldn.?t|could not|unusable|never|timed out|too (low|high|much)|issues?|problems?|concerns?|scam\w*|did ?n.?t (find|match|work))\b", re.I)
 NOT = re.compile(r"\b(not|no|never|isn.?t|wasn.?t|don.?t|doesn.?t|didn.?t)\s+(?:\w+\s+){0,2}$", re.I)
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(r"(?<!\w)\+?\d[\d\s().-]{8,}\d(?!\w)")

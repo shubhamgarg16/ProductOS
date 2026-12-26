@@ -113,3 +113,10 @@ def test_grounding_catches_invented_numbers_and_citations():
                                       ("What should we build next?", {"strategy", "analytics", "customer", "competitive"}), ("Tell me a joke", set())])
 def test_routing(q, agents):
     assert set(rule_route(q).agents) == agents
+
+
+def test_reasons_for_not_buying_count_as_negative():
+    f = F.analyse([{"text": t, "user": str(i)} for i, t in enumerate(["The total cost was too high", "I experienced a technical issue",
+                      "I didn’t find my preferred payment method", "I had concerns about security or trust", "I wasn’t ready to buy yet"])])
+    assert {t["key"]: t["negative_customers"] for t in f["themes"]} == {"pricing": 1, "reliability": 1, "billing": 1, "trust": 1}
+    assert F.sentiment("No issues, works great") == "positive"

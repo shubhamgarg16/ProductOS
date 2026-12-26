@@ -11,7 +11,7 @@ CSV with a header row. Comma, semicolon, tab and pipe separators work. Fields in
 | roadmap | **item**, **reach**, **impact**, **confidence**, **effort**, theme, description | Confidence as 0.8 or 80. Effort in person-weeks |
 | competitors | **competitor**, **feature**, **support**, **is_us**, source, observed_on, theme | Support: yes, partial or no. `is_us`: yes on your own rows |
 
-**Themes** link roadmap items and competitor features to customer feedback. Use these words: `reliability`, `performance`, `output_quality`, `usability`, `onboarding`, `pricing`, `billing`, `integrations`, `export`, `support`, `collaboration`.
+**Themes** link roadmap items and competitor features to customer feedback. Use these words: `reliability`, `performance`, `output_quality`, `usability`, `onboarding`, `pricing`, `billing`, `integrations`, `export`, `support`, `collaboration`, `trust`.
 
 **Dates** can be ISO, such as 2026-01-31, or day and month with slashes. The order is worked out from the whole column. If it could be either, day comes first and the Data page says so.
 
