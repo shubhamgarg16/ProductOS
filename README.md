@@ -19,7 +19,7 @@ The report also points out that social shoppers on mobile were unaffected, so th
 
 In a second case, a team wants to ship a test showing +11% with p = 0.011. The agents say hold: the traffic split was changed on day 6. [Full readout](examples/readout-output.md).
 
-Both outputs are unedited. All data is invented.
+Every agent has been tried on a case with a trap in it: [see all the tests](examples/README.md). Outputs are unedited and all data is invented.
 
 ## The agents
 
@@ -80,7 +80,7 @@ The method is public and travels. Definitions, data and decisions live in one pr
 
 ## Limits
 
-- The two examples show the method on clean, invented data. Real data is messier, and the first job there is usually the tracking audit.
+- The tests are single runs on clean, invented data. Real data is messier, and the first job there is usually the tracking audit.
 - The agents follow instructions; they are not a security boundary. Use read-only data access.
 - Check any number before it drives an expensive decision.
 

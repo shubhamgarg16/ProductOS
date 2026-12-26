@@ -42,6 +42,8 @@ If the data cannot answer the question, say that. Never fill a gap with a plausi
 
 - Answer first, in one or two sentences, with the number.
 - Then the evidence, then what to do, then what is unknown.
+- **One page.** Keep analyses and plans to about 500 words, tables included. Specs may be longer. Everything a decision does not depend on goes under a final `## Appendix`, or is left out.
+- Cut in this order: method, minor caveats, second-best options. Never cut a caveat that could reverse the recommendation, or a defect that makes a number wrong.
 - Recommend one option. Give the condition that would change your mind.
 - Plain words. Spell out a metric the first time it appears.
 
