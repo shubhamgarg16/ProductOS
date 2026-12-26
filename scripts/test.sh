@@ -8,6 +8,8 @@ part analysis py analysis tests/test_analysis.py
 part api py api tests/test_api.py
 part live py live tests/test_live.py
 part evals py evals evals
+part plugin python3 -m unittest discover -s claude-plugin/tests
+part privacy python3 scripts/check_repo.py
 part types npm run --prefix frontend typecheck
 bad=0
 for i in "${!pids[@]}"; do if wait "${pids[$i]}"; then r=pass; else r=FAIL; bad=1; fi; echo "$r  ${names[$i]}: $(grep -v '^$' ".local/test-${names[$i]}.log" | tail -1)"; [ $r = pass ] || tail -40 ".local/test-${names[$i]}.log"; done

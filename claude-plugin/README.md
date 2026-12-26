@@ -1,4 +1,6 @@
-# product-head-agents
+# Product agents for Claude Code
+
+Part of [ProductOS](../README.md).
 
 The team of AI agents I use to run product. Ten specialists and eight workflows for [Claude Code](https://claude.com/claude-code), covering the work a product head repeats every week: explaining why a number moved, deciding whether a launch worked, writing the spec, setting the target, and telling people about it.
 
@@ -54,7 +56,7 @@ Every agent has been tried on a case with a trap in it: [see all the tests](exam
 In Claude Code:
 
 ```
-/plugin marketplace add shubhamgarg16/product-head-agents
+/plugin marketplace add shubhamgarg16/ProductOS
 /plugin install product-head@shubham-product
 ```
 
@@ -69,7 +71,7 @@ flowchart LR
   C --> D["Analysis, specs, plans"]
 ```
 
-The method is public and travels. Definitions, data and decisions live in one private file that stays with the company. The setup workflow creates it, and a [repository check](scripts/check_repo.py) scans for email addresses, credentials, private links and any company terms I list, before I publish.
+The method is public and travels. Definitions, data and decisions live in one private file that stays with the company. The setup workflow creates it, and a [repository check](../scripts/check_repo.py) scans for email addresses, credentials, private links and any company terms I list, before I publish.
 
 ## Design choices
 

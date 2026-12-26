@@ -1,7 +1,0 @@
-{
-  "name": "shubham-product",
-  "owner": { "name": "Shubham Garg" },
-  "plugins": [
-    { "name": "product-head", "source": "./", "description": "Agents and workflows for a product head." }
-  ]
-}
