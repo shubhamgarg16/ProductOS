@@ -1,0 +1,6 @@
+# Company context and outputs never belong in this repo
+/product-context.md
+.private-terms
+work/
+__pycache__/
+.DS_Store
