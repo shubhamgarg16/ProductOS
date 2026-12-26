@@ -1,0 +1,8 @@
+{
+  "name": "product-head",
+  "version": "0.1.0",
+  "description": "Ten agents and eight workflows for running product: metric RCAs, experiment readouts, retention, pricing, tracking audits, specs, planning and stakeholder updates.",
+  "author": { "name": "Shubham Garg", "url": "https://github.com/shubhamgarg16" },
+  "license": "MIT",
+  "keywords": ["product-management", "analytics", "experimentation", "retention", "pricing"]
+}
