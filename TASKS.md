@@ -12,7 +12,8 @@
 - [x] Strategy, Analytics, Customer, PRD and Competitive agents
 - [x] Copilot: route, analysts in parallel, builders, combined answer
 - [x] Demo mode
-- [~] Claude mode: tested with a local stand-in, not the live API
+- [~] Claude API mode: tested with a local stand-in, not the live API
+- [x] Claude plan mode: one copilot question and one PRD run for real
 - [~] Web research on competitors: same limit
 
 ## API and dashboard

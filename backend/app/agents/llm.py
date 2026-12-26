@@ -8,6 +8,7 @@ from sqlalchemy import func, select, update
 
 from ..config import get_settings
 from ..db import Run, session
+from . import plan
 
 FALLBACK = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
 # USD per million tokens: input, output, cache read. Cache writes cost 1.25x input.
@@ -88,6 +89,8 @@ def _call(run_id: str, **kw):
 
 def structured[T: BaseModel](run_id: str, system: str, content: str, model: type[T]) -> T:
     """A reply that fits `model`. Usage is recorded before parsing, so an unusable reply still counts towards spend."""
+    if get_settings().on_plan:
+        return plan.structured(run_id, system, content, model)
     r = _call(run_id, system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
               messages=[{"role": "user", "content": content}],
               output_config={"effort": get_settings().anthropic_effort, "format": {"type": "json_schema", "schema": anthropic.transform_schema(model)}})

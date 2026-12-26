@@ -3,6 +3,7 @@ import hashlib
 from ..analysis import feedback as fb
 from ..analysis import planning
 from ..analysis.evidence import EvidenceBook, num
+from ..config import get_settings
 from . import llm
 from .base import AgentInputError, AgentSpec, Context, Gathered
 from .customer import add_themes
@@ -17,12 +18,12 @@ def key(feature: str) -> str:
 
 def gather(ctx: Context) -> Gathered:
     g = Gathered(EvidenceBook("competitive", ctx.origin))
-    rows, web = ctx.rows("competitors"), bool(ctx.options.get("web_research")) and ctx.mode == "live"
+    rows, web = ctx.rows("competitors"), bool(ctx.options.get("web_research")) and ctx.mode == "live" and not get_settings().on_plan
     if not rows and not web:
         raise AgentInputError("This workspace has no competitors file. Add one on the Data page" +
-                              (", or turn on web research." if ctx.mode == "live" else ". Web research needs Claude mode."))
+                              (", or turn on web research." if ctx.mode == "live" and not get_settings().on_plan else ". Web research needs an API key."))
     if ctx.options.get("web_research") and not web:
-        g.gaps.append("Web research was requested but needs Claude mode, so only the file was used")
+        g.gaps.append("Web research was requested but needs an API key, so only the file was used")
     b = g.book
     if rows:
         c, src = planning.compare(rows, ctx.today), ctx.source("competitors")
@@ -84,7 +85,7 @@ def compose(ctx: Context, g: Gathered) -> CompetitiveOutput:
 
 SPEC = AgentSpec(
     id="competitive", name="Competitive Intelligence", description="Competitor features, gaps, advantages and market opportunities",
-    needs="A competitors file, or web research in Claude mode.", example="Where are we behind competitors, and does it matter?",
+    needs="A competitors file, or web research with an API key.", example="Where are we behind competitors, and does it matter?",
     output=CompetitiveOutput, gather=gather, compose=compose,
     instructions="Say where rivals are ahead, where we are ahead, and whether it matters to our customers. A gap without customer demand is not automatically a priority. "
                  "Vendor pages are claims. Point out old or undated information. Doing nothing is a valid recommendation.")

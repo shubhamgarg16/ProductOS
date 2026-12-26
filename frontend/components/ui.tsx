@@ -19,7 +19,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         })}</nav>
         <div className="foot">
           {workspaces.length > 0 && <label>Workspace<select value={workspace?.id ?? ""} onChange={(e) => select(e.target.value)}>{workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>}
-          {status && <Link href="/settings" className="mode">{status.mode === "demo" ? "Demo mode: no AI model" : `Claude: ${status.model}`}</Link>}
+          {status && <Link href="/settings" className="mode">{status.mode === "demo" ? "Demo mode: no AI model" : status.on_plan ? "Claude: using your plan" : `Claude: ${status.model}`}</Link>}
         </div>
       </aside>
       <main id="main">

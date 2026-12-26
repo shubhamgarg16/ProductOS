@@ -52,6 +52,8 @@ flowchart LR
 - Customer text and web pages are marked as data in prompts, and an evaluation checks that an instruction hidden in feedback is not followed in demo mode. This lowers the risk of prompt injection but does not remove it, so agents have no tools that change anything.
 - An approved action can be sent only once, even after a double click.
 
+- In plan mode, ProductOS starts the Claude Code program with no tools, no personal settings and an empty folder. It never reads the sign-in, and it removes API keys from that program's environment.
+
 ## Metric rules
 
 - **Active user:** did something other than sign up, log in or view a page.

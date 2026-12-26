@@ -12,7 +12,7 @@ from sqlalchemy import func, select, text, update
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import actions, datasets, export, runner, sample
-from .agents import llm
+from .agents import llm, plan
 from .agents.base import AgentInputError, Context
 from .agents.registry import AGENTS
 from .config import get_settings
@@ -89,7 +89,8 @@ def health():
 @app.get("/api/status")
 def status():
     c = get_settings()
-    return {"mode": c.mode, "model": c.anthropic_model if c.mode == "live" else None, "anthropic_key_set": bool(c.anthropic_api_key),
+    return {"mode": c.mode, "on_plan": c.on_plan, "claude_code_found": plan.binary() is not None if c.on_plan else None,
+            "model": c.model_name if c.mode == "live" else None, "anthropic_key_set": bool(c.anthropic_api_key),
             "github_token_set": bool(c.github_token), "spent_today_usd": round(llm.spent_today(), 4), "daily_limit_usd": c.daily_cost_limit_usd,
             "max_upload_mb": c.max_upload_mb}
 

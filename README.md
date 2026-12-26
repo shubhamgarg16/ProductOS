@@ -51,7 +51,9 @@ The **Copilot** picks the specialists for a question, runs the analysts in paral
 | Copilot routing | Keywords | Claude |
 | Web research on competitors | No | Optional |
 
-To turn on Claude, choose one:
+**With your Claude plan, no key.** Install [Claude Code](https://code.claude.com/docs/en/setup), run `claude` once to sign in, set `LLM_MODE=plan` in `.env`, and restart. Usage counts towards your plan limits. This is for your own use on your own computer: do not serve other people through your plan. Web research is not available this way, and it does not work inside Docker.
+
+**With the Claude API, billed separately.** Choose one:
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
@@ -59,7 +61,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 With an API key, put it in `.env`. With `ant auth login`, set `LLM_MODE=live` in `.env`. Then restart.
 
-The default model is `claude-opus-5-6`, which needs 30-day data retention on your Anthropic account. Under zero data retention, set `ANTHROPIC_MODEL=claude-opus-5-5`. If a safety filter declines a request, Anthropic's fallback feature retries it on another model. New runs stop when the day's estimated spend reaches `DAILY_COST_LIMIT_USD`, which is $5 by default.
+In API mode, the default model is `claude-opus-5-6`, which needs 30-day data retention on your Anthropic account. Under zero data retention, set `ANTHROPIC_MODEL=claude-opus-5-5`. If a safety filter declines a request, Anthropic's fallback feature retries it on another model. New runs stop when the day's estimated spend reaches `DAILY_COST_LIMIT_USD`, which is $5 by default.
 
 In Claude mode, computed facts and up to 400 feedback messages per run go to Anthropic. Emails and phone numbers are removed and customer ids replaced, but names inside messages are not. Raw events and payments are not sent.
 
@@ -92,7 +94,7 @@ cd backend && EVAL_LIVE=1 EVAL_ANTHROPIC_API_KEY=your-key .venv/bin/python -m py
 
 ## Limits
 
-- **Claude mode has not been run against the live API.** It is tested with the real SDK and a local stand-in that returns canned replies. Answer quality with Claude is not measured yet.
+- **Claude answers have not been scored.** Plan mode has run one real copilot question and one PRD. API mode has been tested only with the real SDK and a local stand-in. The evaluations have not been run on Claude yet.
 - **Docker files are written but not run.** The machine this was built on has no Docker.
 - **There is no login.** Run it on your own computer. Do not put it on the internet as it is.
 - Demo-mode themes come from English keyword matching, so unusual wording is missed.

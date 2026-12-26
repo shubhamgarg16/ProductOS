@@ -16,6 +16,9 @@
 - The Claude client lost the cost of replies it could not parse. Usage is now saved before parsing.
 - With no credentials, the Anthropic SDK raises a plain `TypeError`. It is now explained to the user.
 
+**Added later the same day**
+- **Claude plan mode**, so the app can run without an API key. It starts the installed Claude Code program, which holds the sign-in itself.
+
 **Blockers**
 - No Docker on the build machine: the Docker files are unverified. Fallback: `scripts/dev.sh`.
-- No Anthropic key: Claude mode is unverified against the live API. Fallback: demo mode, and tests that send real SDK requests to a local stand-in.
+- No Anthropic key: API mode is unverified against the live API. Plan mode has run for real. Fallback: demo mode, and tests that send real SDK requests to a local stand-in.

@@ -159,7 +159,7 @@ def build_graph(spec: AgentSpec, ctx: Context):
             if ctx.mode == "demo":
                 st.detail = "Written by fixed rules. No AI model was called"
                 return {"output": spec.compose(ctx, g), "attempts": tries, "errors": []}
-            st.detail = f"Written by {get_settings().anthropic_model}" + (" (second draft)" if tries > 1 else "")
+            st.detail = f"Written by {get_settings().model_name}" + (" (second draft)" if tries > 1 else "")
             try:
                 out = llm.structured(ctx.run_id, f"{RULES}\n\nYour role: {spec.name}\n{spec.instructions}", prompt(ctx, state["evidence"], g, state["errors"]), spec.output)
             except llm.LLMOutputError as e:

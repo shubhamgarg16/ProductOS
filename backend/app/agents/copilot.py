@@ -129,7 +129,7 @@ def build(ctx: base.Context):
                 system = base.RULES + ("\n\nYou are the Product Head Copilot. Answer the question directly from the specialists' findings. Connect them: say where one explains or contradicts another. "
                                        "At most five key points, each naming the specialist it came from, and at most three next steps.")
                 out = llm.structured(ctx.run_id, system, content, CopilotOutput)
-                st.detail = f"Combined {len(res)} specialist(s) with {get_settings().anthropic_model}"
+                st.detail = f"Combined {len(res)} specialist(s) with {get_settings().model_name}"
             _, warnings = grounding.check(out, evidence, ctx.question)
             fixed = grounding.repair(out, evidence)
             if fixed:

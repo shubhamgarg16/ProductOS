@@ -26,7 +26,7 @@ export default function AgentPage() {
     <form className="card form" onSubmit={submit}>
       <label>{id === "prd" ? "Your idea" : "What do you want to know?"}<textarea rows={id === "prd" ? 4 : 2} required minLength={3} maxLength={4000} value={text} onChange={(e) => setQ(e.target.value)} /></label>
       {id === "strategy" && <label>Capacity in person-weeks (optional)<input type="number" min="0.5" max="1000" step="0.5" value={cap} onChange={(e) => setCap(e.target.value)} /></label>}
-      {id === "competitive" && status?.mode === "live" && <label className="check"><input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} />Also search the web. This costs extra, and your question is used for the search</label>}
+      {id === "competitive" && status?.mode === "live" && !status.on_plan && <label className="check"><input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} />Also search the web. This costs extra, and your question is used for the search</label>}
       <p className="muted">Needs: {a.needs}</p><div><button className="primary" disabled={busy || text.trim().length < 3}>{id === "prd" ? "Write the PRD" : "Run"}</button></div>{err && <Alert>{err}</Alert>}
     </form>
     {run && <RunView key={run} id={run} />}

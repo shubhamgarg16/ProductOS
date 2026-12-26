@@ -3,7 +3,7 @@ export type Basis = "measured" | "inferred" | "assumption";
 export type AgentId = "strategy" | "analytics" | "customer" | "prd" | "competitive";
 export type Workspace = { id: string; name: string; origin: Origin; description: string };
 export type Agent = { id: AgentId; name: string; description: string; needs: string; example: string };
-export type Status = { mode: "demo" | "live"; model: string | null; anthropic_key_set: boolean; github_token_set: boolean; spent_today_usd: number; daily_limit_usd: number; max_upload_mb: number };
+export type Status = { mode: "demo" | "live"; on_plan: boolean; claude_code_found: boolean | null; model: string | null; anthropic_key_set: boolean; github_token_set: boolean; spent_today_usd: number; daily_limit_usd: number; max_upload_mb: number };
 export type Evidence = { id: string; label: string; value: number | null; display: string; method: string; source: string; origin: Origin | "web" };
 export type Dataset = { id: string; kind: string; filename: string; mapping: Record<string, string>; active: boolean; created_at: string;
   profile: { rows: number; rejected: Record<string, number>; first_date: string | null; last_date: string | null; users: number | null } };
