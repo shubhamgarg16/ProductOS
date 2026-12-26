@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     daily_cost_limit_usd: float = 5.0
     database_url: str = "postgresql+psycopg://productos:productos@localhost:5432/productos"
     github_token: SecretStr | None = None
+    products_dir: Path = ROOT / "products"
+    metabase_url: str | None = None
+    metabase_key_file: Path | None = None
     max_upload_mb: int = 8
     allowed_hosts: str = "localhost,127.0.0.1,backend,testserver"
 

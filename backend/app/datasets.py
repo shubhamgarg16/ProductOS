@@ -24,6 +24,7 @@ ALIASES: dict[str, dict[str, list[str]]] = {
         "user": ["user_id", "user", "userid", "customer_id", "account_id"],
         "date": ["payment_date", "paid_at", "date", "created_at", "timestamp"],
         "amount": ["amount", "revenue", "amount_usd", "value", "total"],
+        "first": ["is_first", "first_payment", "is_first_payment"],
     },
     "feedback": {
         "text": ["text", "feedback", "comment", "message", "review", "body"],

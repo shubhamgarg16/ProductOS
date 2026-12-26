@@ -37,7 +37,7 @@ The **Copilot** picks the specialists for a question, runs the analysts in paral
 - **Code does the arithmetic.** Every metric is computed in Python from the files. Agents receive the results and explain them.
 - **Claims cite evidence.** Each one is marked measured, inferred or assumption, and links to the fact, method and file.
 - **A check runs after every answer.** Invalid citations are removed, claims left without support become assumptions, and numbers that match no evidence raise a warning. In Claude mode, the agent gets one chance to fix them first.
-- **Data is labelled.** A workspace holds demo data or your data, never both. Exports carry the same label.
+- **Data is labelled.** A product holds demo data or your data, never both. Exports carry the same label.
 - **Nothing leaves without approval.** A GitHub issue is drafted, shown in full, and sent only when you approve it.
 
 ## Demo mode and Claude mode
@@ -67,7 +67,7 @@ In Claude mode, computed facts and up to 400 feedback messages per run go to Ant
 
 ## Use your own data
 
-Create a workspace on the Data page and upload CSV files. Column names are detected and you can correct them. [File formats](docs/DATA.md).
+Add a product on the Data page and upload CSV files. Each product has its own folder in `products/`, with a context file for goals, definitions and past findings. Git ignores those folders. A product can also [refresh its files from Metabase](products/README.md). Column names are detected and you can correct them. [File formats](docs/DATA.md).
 
 ## Tests
 

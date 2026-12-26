@@ -18,6 +18,7 @@
 
 **Added later the same day**
 - **Claude plan mode**, so the app can run without an API key. It starts the installed Claude Code program, which holds the sign-in itself.
+- **Product folders.** The folder is the source and the database a working copy, so files can be edited, replaced or refreshed outside the app.
 
 **Blockers**
 - No Docker on the build machine: the Docker files are unverified. Fallback: `scripts/dev.sh`.

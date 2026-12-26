@@ -79,7 +79,7 @@ def build(ctx: base.Context):
                 team = "\n".join(f"- {a.id}: {a.description}. Needs: {a.needs}" for a in AGENTS.values())
                 r = llm.structured(ctx.run_id, "You route a product leader's question to specialists. Choose the fewest that can answer it well; several only when each adds something. "
                                    "strategy and prd receive the other specialists' findings. Choose none for a question that is not about product work.\n" + team,
-                                   f"{past}Files in this workspace: {available(ctx)}\n\nQuestion: {ctx.question}", Route)
+                                   f"{past}Product background: {ctx.product_context[:3000] or 'none'}\n\nFiles for this product: {available(ctx)}\n\nQuestion: {ctx.question}", Route)
             r = Route(agents=list(dict.fromkeys(r.agents)), reason=r.reason)
             st.detail = (", ".join(AGENTS[a].name for a in r.agents) or "No specialist") + f". {r.reason}"
             return {"route": r, "results": {}, "failures": {}}
@@ -112,10 +112,12 @@ def build(ctx: base.Context):
         with base.step(ctx.run_id, "answer") as st:
             res, fail = state["results"], state["failures"]
             evidence = list({e.id: e for r in res.values() for e in r["evidence"]}.values())
+            if ctx.mode == "live" and not res:
+                evidence = list(ctx.add_findings().values())  # no data files, but earlier findings may still answer it
             gaps = [f"{AGENTS[a].name} could not answer: {m}" for a, m in fail.items()]
-            if fail and not res:
+            if fail and not evidence:
                 raise base.AgentInputError(" ".join(gaps))
-            if not res:
+            if not res and not fail:
                 out = CopilotOutput(summary="I work on product questions: metrics, customers, competitors, roadmaps and requirements. Try asking about one of those.",
                                     key_points=[], next_steps=[], assumptions=[], data_gaps=[])
                 st.detail = "No specialist was needed"
@@ -124,7 +126,7 @@ def build(ctx: base.Context):
                 out = compose(res)
                 st.detail = f"Combined {len(res)} specialist(s) by fixed rules"
             else:
-                content = (f"{past}Question: {ctx.question}\n\n<evidence>\n{json.dumps([e.model_dump(exclude={'value'}) for e in evidence], ensure_ascii=False, default=str)}\n</evidence>\n\n"
+                content = (f"{past}<product_context>\n{ctx.product_context}\n</product_context>\n\nToday is {ctx.today}.\nQuestion: {ctx.question}\n\n<evidence>\n{json.dumps([e.model_dump(exclude={'value'}) for e in evidence], ensure_ascii=False, default=str)}\n</evidence>\n\n"
                            f"Specialist findings:\n{json.dumps({k: v['output'] for k, v in res.items()}, ensure_ascii=False)}\n\nCould not run: {json.dumps(fail)}")
                 system = base.RULES + ("\n\nYou are the Product Head Copilot. Answer the question directly from the specialists' findings. Connect them: say where one explains or contradicts another. "
                                        "At most five key points, each naming the specialist it came from, and at most three next steps.")

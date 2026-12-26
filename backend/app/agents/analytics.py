@@ -27,31 +27,40 @@ def add_usage(ctx: Context, b: EvidenceBook, facts: dict, charts: dict, gaps: li
         b.add("mau_previous", "Monthly active users, 28 days before", a["mau_prev"], num(a["mau_prev"]), how, src)
         b.add("mau_change", "Change in monthly active users", ch, pct(ch), "Last 28 days against the 28 days before", src)
     joined, basis = m.signups(events, users)
-    if not users:
+    known = bool(users) or basis == "signup events"
+    if not known:
+        # The first event seen is a value action, so activation would read 100% and old users would look new.
+        gaps.append("There is no users file and no sign-up events, so activation and retention cannot be measured")
+    elif not users:
         gaps.append(f"There is no users file, so join dates come from: {basis}")
-    act = m.activation(events, joined, a["last"])
-    if act["rate"] is not None:
-        rule = f"New users with a value action within {act['window']} days of joining. {act['immature']} newer users are left out"
-        b.add("activation", "Activation rate, all complete sign-ups", act["rate"], pct(act["rate"]), rule, src)
-        if act["recent"] is not None and act["before"] is not None:
-            b.add("activation_recent", "Activation rate, latest 4 complete weeks", act["recent"], pct(act["recent"]), f"{rule}. {act['recent_n']} users", src)
-            b.add("activation_before", "Activation rate, 4 weeks before that", act["before"], pct(act["before"]), f"{rule}. {act['before_n']} users", src)
-            if act["p_value"] is not None:
-                b.add("activation_p", "Probability that a gap this large is chance", act["p_value"], f"{act['p_value']:.3f}", "Two-proportion test", src)
-    ret = m.retention(events, joined, a["last"])
-    for p in ret["points"]:
-        if p["rate"] is not None:
-            b.add(f"retention_w{p['week']}", f"Users active in week {p['week']} after joining", p["rate"], pct(p["rate"]),
-                  f"{num(p['retained'])} of {num(p['users'])} users who have had the full week", src)
-    if not any(p["rate"] is not None for p in ret["points"]):
-        gaps.append("No user has been in the file long enough to measure retention")
+    act = ret = None
+    if known:
+        act = m.activation(events, joined, a["last"])
+        if act["rate"] is not None:
+            rule = f"New users with a value action within {act['window']} days of joining. {act['immature']} newer users are left out"
+            b.add("activation", "Activation rate, all complete sign-ups", act["rate"], pct(act["rate"]), rule, src)
+            if act["recent"] is not None and act["before"] is not None:
+                b.add("activation_recent", "Activation rate, latest 4 complete weeks", act["recent"], pct(act["recent"]), f"{rule}. {act['recent_n']} users", src)
+                b.add("activation_before", "Activation rate, 4 weeks before that", act["before"], pct(act["before"]), f"{rule}. {act['before_n']} users", src)
+                if act["p_value"] is not None:
+                    b.add("activation_p", "Probability that a gap this large is chance", act["p_value"], f"{act['p_value']:.3f}", "Two-proportion test", src)
+        ret = m.retention(events, joined, a["last"])
+        for p in ret["points"]:
+            if p["rate"] is not None:
+                b.add(f"retention_w{p['week']}", f"Users active in week {p['week']} after joining", p["rate"], pct(p["rate"]),
+                      f"{num(p['retained'])} of {num(p['users'])} users who have had the full week", src)
+        if not any(p["rate"] is not None for p in ret["points"]):
+            gaps.append("No user has been in the file long enough to measure retention")
     features = m.adoption(events, a["last"], a["first"])
     for f in features[:12]:
         prev = f", {pct(f['previous_share'])} in the 28 days before" if f["previous_share"] is not None else ""
         b.add(f"feature_{f['feature'].lower().replace(' ', '_')[:40]}", f"{f['feature']}: share of active users", f["share"], pct(f["share"]),
               f"{num(f['users'])} users in the last 28 days{prev}. {pct(f['repeat_share'])} used it on more than one day", src)
-    facts |= {"activity": a, "activation": act, "retention": ret, "features": features}
-    charts |= {"activity": a["series"], "activation": act["weeks"], "retention": ret["points"], "cohorts": ret["cohorts"], "features": features}
+    facts |= {"activity": a, "features": features}
+    charts |= {"activity": a["series"], "features": features}
+    if known:
+        facts |= {"activation": act, "retention": ret}
+        charts |= {"activation": act["weeks"], "retention": ret["points"], "cohorts": ret["cohorts"]}
 
 
 def add_revenue(ctx: Context, b: EvidenceBook, facts: dict, charts: dict) -> None:
@@ -65,6 +74,16 @@ def add_revenue(ctx: Context, b: EvidenceBook, facts: dict, charts: dict) -> Non
     b.add("order_trimmed", "Average payment without the largest 1%", r["trimmed_mean"], num(r["trimmed_mean"], 2), "Largest 1% of payments removed", src)
     b.add("top_share", f"Revenue from the top {r['top_payers']} payer(s)", r["top_share"], pct(r["top_share"]), "Top 1% of payers, at least one", src)
     b.add("repeat_payers", "Payers with more than one payment", r["repeat_payers"], pct(r["repeat_payers"]), "All payers in the file", src)
+    for who in ("new", "repeat"):
+        if x := r["split"].get(who):
+            label = "first" if who == "new" else "repeat"
+            b.add(f"order_{who}", f"Average {label} payment", x["mean"], num(x["mean"], 2), f"{num(x['orders'])} payments, from the first-payment column", src)
+            b.add(f"order_{who}_trimmed", f"Average {label} payment without the largest 1%", x["trimmed_mean"], num(x["trimmed_mean"], 2), "Largest 1% of these payments removed", src)
+    if x := r["again"]:
+        rule = "Paid again on a later day within 30 days of a first payment. Only first payments with 30 full days are counted"
+        b.add("paid_again", "First-time payers who paid again within 30 days", x["rate"], pct(x["rate"]), f"{rule}. {num(x['users'])} payers", src)
+        for m_ in x["months"][-4:]:
+            b.add(f"paid_again_{m_['month']}", f"Paid again within 30 days, first paid in {m_['month']}", m_["rate"], pct(m_["rate"]), f"{rule}. {num(m_['users'])} payers", src)
     full = [x for x in r["months"] if not x["partial"]]
     if len(full) >= 2:
         for key, x in (("month_latest", full[-1]), ("month_previous", full[-2])):
@@ -75,7 +94,7 @@ def add_revenue(ctx: Context, b: EvidenceBook, facts: dict, charts: dict) -> Non
 
 def gather(ctx: Context) -> Gathered:
     if not ctx.rows("events") and not ctx.rows("revenue"):
-        raise AgentInputError("This workspace has no events or revenue file. Add one on the Data page, then run again.")
+        raise AgentInputError("This product has no events or revenue file. Add one on the Data page, then run again.")
     g = Gathered(EvidenceBook("analytics", ctx.origin))
     if ctx.rows("events"):
         add_usage(ctx, g.book, g.facts, g.charts, g.gaps)

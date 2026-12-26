@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select, text, update
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import actions, datasets, export, runner, sample
+from . import actions, datasets, export, products, runner, sample, sync
 from .agents import llm, plan
 from .agents.base import AgentInputError, Context
 from .agents.registry import AGENTS
@@ -19,15 +19,6 @@ from .config import get_settings
 from .db import Action, Dataset, Run, RunStep, Workspace, now, session
 
 log = logging.getLogger("productos")
-
-
-def add_dataset(s, workspace_id: str, filename: str, content: str, kind: str, mapping: dict) -> Dataset:
-    parsed = datasets.parse(content, kind, mapping)
-    s.execute(update(Dataset).where(Dataset.workspace_id == workspace_id, Dataset.kind == kind).values(active=False))
-    d = Dataset(workspace_id=workspace_id, kind=kind, filename=filename, content=content, mapping=mapping, profile=datasets.profile(parsed))
-    s.add(d)
-    s.flush()
-    return d
 
 
 def seed() -> None:
@@ -41,13 +32,16 @@ def seed() -> None:
         s.flush()
         for kind, content in sample.build().items():
             headers, _ = datasets.read(content)
-            add_dataset(s, ws.id, f"demo_{kind}.csv", content, kind, datasets.map_columns(headers, kind))
+            products.add_dataset(s, ws.id, f"demo_{kind}.csv", content, kind, datasets.map_columns(headers, kind))
 
 
 @asynccontextmanager
 async def lifespan(_):
     runner.mark_interrupted()
     seed()
+    for slug, problems in products.load_all().items():
+        for p in problems:
+            log.warning("Product %s: %s", slug, p)
     yield
 
 
@@ -103,7 +97,7 @@ def agents():
 # Workspaces
 
 def ws_json(w: Workspace) -> dict:
-    return {"id": w.id, "name": w.name, "origin": w.origin, "description": w.description, "created_at": w.created_at}
+    return {"id": w.id, "slug": w.slug, "name": w.name, "origin": w.origin, "description": w.description, "created_at": w.created_at}
 
 
 class NewWorkspace(BaseModel):
@@ -125,11 +119,10 @@ def list_workspaces():
 
 @app.post("/api/workspaces", status_code=201)
 def create_workspace(body: NewWorkspace):
+    slug = products.create(body.name)
+    products.load(slug)
     with session() as s:
-        w = Workspace(name=body.name, origin="uploaded")
-        s.add(w)
-        s.flush()
-        return ws_json(w)
+        return ws_json(s.scalar(select(Workspace).where(Workspace.slug == slug)))
 
 
 @app.delete("/api/workspaces/{wid}", status_code=204)
@@ -137,8 +130,53 @@ def delete_workspace(wid: str):
     with session() as s:
         w = found(s, Workspace, wid)
         if w.origin == "demo":
-            raise HTTPException(409, "The demo workspace cannot be deleted")
+            raise HTTPException(409, "The demo product cannot be deleted")
+        if w.slug:
+            products.archive(w.slug)
         s.delete(w)
+
+
+def product_slug(wid: str) -> str:
+    with session() as s:
+        slug = found(s, Workspace, wid).slug
+    if not slug:
+        raise HTTPException(409, "The demo product has no folder")
+    return slug
+
+
+@app.get("/api/workspaces/{wid}/product")
+def product(wid: str):
+    """The product's folder: its context file and how its data is refreshed."""
+    slug = product_slug(wid)
+    md = products.context(slug)
+    return {"folder": f"products/{slug}", "context": md, "findings": len(products.findings(md)), "sync": sync.status(slug)}
+
+
+class NewContext(BaseModel):
+    context: str = Field(max_length=products.MAX_CONTEXT)
+
+
+@app.put("/api/workspaces/{wid}/product")
+def save_product(wid: str, body: NewContext):
+    slug = product_slug(wid)
+    products.save_context(slug, body.context)
+    return {"problems": products.load(slug)}
+
+
+@app.post("/api/workspaces/{wid}/reload")
+def reload_product(wid: str):
+    """Read the folder again after files were changed by hand."""
+    return {"problems": products.load(product_slug(wid))}
+
+
+@app.post("/api/workspaces/{wid}/sync", status_code=202)
+def sync_product(wid: str):
+    slug = product_slug(wid)
+    if not sync.status(slug)["available"]:
+        raise HTTPException(409, "This product has no update queries, or the Metabase connection is not set up. See products/README.md")
+    if not sync.start(slug):
+        raise HTTPException(409, "An update is already running")
+    return {"started": True}
 
 
 @app.get("/api/workspaces/{wid}/overview")
@@ -204,10 +242,14 @@ async def upload(wid: str, file: UploadFile = File(), kind: str = Form(), mappin
     except (ValueError, AssertionError):
         raise HTTPException(422, "The column choices are not valid") from None
     with session() as s:
-        if found(s, Workspace, wid).origin == "demo":
-            raise HTTPException(409, "The demo workspace holds invented data only. Create a workspace for your own files.")
+        w = found(s, Workspace, wid)
+        if w.origin == "demo":
+            raise HTTPException(409, "The demo product holds invented data only. Add a product for your own files.")
         fields = datasets.ALIASES.get(kind, {})
-        return ds_json(add_dataset(s, wid, (file.filename or "upload.csv")[:255], content, kind, {k: v for k, v in cols.items() if k in fields and v}))
+        d = products.add_dataset(s, wid, (file.filename or "upload.csv")[:255], content, kind, {k: v for k, v in cols.items() if k in fields and v})
+        if w.slug:
+            products.save_file(w.slug, kind, content, d.mapping)
+        return ds_json(d)
 
 
 @app.get("/api/datasets/{did}/download")
@@ -221,13 +263,16 @@ def download_dataset(did: str):
 def delete_dataset(did: str):
     with session() as s:
         d = found(s, Dataset, did)
-        if found(s, Workspace, d.workspace_id).origin == "demo":
+        w = found(s, Workspace, d.workspace_id)
+        if w.origin == "demo":
             raise HTTPException(409, "Demo files cannot be deleted")
         active, wid, kind = d.active, d.workspace_id, d.kind
         s.delete(d)
         s.flush()
         if active and (prev := s.scalars(select(Dataset).where(Dataset.workspace_id == wid, Dataset.kind == kind).order_by(Dataset.created_at.desc())).first()):
             prev.active = True
+        if active and w.slug:
+            products.save_file(w.slug, kind, prev.content, prev.mapping) if prev else products.remove_file(w.slug, kind)
 
 
 # Runs

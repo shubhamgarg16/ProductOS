@@ -8,6 +8,7 @@ part analysis py analysis tests/test_analysis.py
 part api py api tests/test_api.py
 part live py live tests/test_live.py
 part plan py plan tests/test_plan.py
+part products py products tests/test_products.py
 part evals py evals evals
 part plugin python3 -m unittest discover -s claude-plugin/tests
 part privacy python3 scripts/check_repo.py

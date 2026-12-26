@@ -1,5 +1,6 @@
 """Tests use their own database and can never call the real Claude API or GitHub."""
 import os
+import tempfile
 import time
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GITHUB_TOKEN", "ANTHROPIC_BASE_URL"):
     os.environ.pop(k, None)
-os.environ |= {"PRODUCTOS_TEST": "1", "LLM_MODE": "demo"}
+os.environ |= {"PRODUCTOS_TEST": "1", "LLM_MODE": "demo", "PRODUCTS_DIR": tempfile.mkdtemp(prefix="productos-")}
 
 
 def _database() -> str:

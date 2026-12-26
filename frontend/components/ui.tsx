@@ -18,7 +18,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           return <Link key={href} href={href} aria-current={on ? "page" : undefined}>{name}</Link>;
         })}</nav>
         <div className="foot">
-          {workspaces.length > 0 && <label>Workspace<select value={workspace?.id ?? ""} onChange={(e) => select(e.target.value)}>{workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>}
+          {workspaces.length > 0 && <label>Product<select value={workspace?.id ?? ""} onChange={(e) => select(e.target.value)}>{workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>}
           {status && <Link href="/settings" className="mode">{status.mode === "demo" ? "Demo mode: no AI model" : status.on_plan ? "Claude: using your plan" : `Claude: ${status.model}`}</Link>}
         </div>
       </aside>
@@ -33,8 +33,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
 export function Provenance({ origin }: { origin: Origin }) {
   return origin === "demo"
-    ? <p className="prov demo"><b>Demo data</b> Every number in this workspace is invented.</p>
-    : <p className="prov"><b>Your data</b> Numbers come from the files you uploaded.</p>;
+    ? <p className="prov demo"><b>Demo data</b> Every number for this product is invented.</p>
+    : <p className="prov"><b>Your data</b> Numbers come from this product’s files on this computer.</p>;
 }
 
 export const Alert = ({ children, kind = "bad" }: { children: React.ReactNode; kind?: "bad" | "note" }) => <div className={`alert ${kind}`} role={kind === "bad" ? "alert" : undefined}>{children}</div>;

@@ -159,6 +159,19 @@ def adoption(events, last: date, first: date) -> list[dict]:
     return sorted(out, key=lambda f: -f["users"])
 
 
+def paid_again(pay: list[dict], firsts: dict[str, date], last: date, days: int = 30) -> dict | None:
+    """Share of first-time payers who paid again on a later day within `days`. Needs first payments marked in the file."""
+    base = {u: d for u, d in firsts.items() if d + timedelta(days=days) <= last}
+    if not base:
+        return None
+    back = {r["user"] for r in pay if r["user"] in base and 0 < (r["date"] - base[r["user"]]).days <= days}
+    months = defaultdict(lambda: [0, 0])
+    for u, d in base.items():
+        months[d.strftime("%Y-%m")][0] += 1
+        months[d.strftime("%Y-%m")][1] += u in back
+    return {"users": len(base), "rate": len(back) / len(base), "months": [{"month": k, "users": n, "rate": x / n} for k, (n, x) in sorted(months.items())]}
+
+
 def revenue(rows: list[dict]) -> dict:
     """Revenue by month, with the partial last month marked and large payers shown separately."""
     pay = [r for r in rows if r["amount"] > 0]
@@ -184,6 +197,15 @@ def revenue(rows: list[dict]) -> dict:
     top = sum(a for _, a in by_user.most_common(max(1, math.ceil(len(by_user) * .01))))
     cut = max(1, math.ceil(len(amounts) * .01)) if len(amounts) >= 20 else 0
 
+    def average(rows_):
+        xs = sorted(r["amount"] for r in rows_)
+        keep = xs[:len(xs) - math.ceil(len(xs) * .01)] if len(xs) >= 20 else xs
+        return {"orders": len(xs), "mean": mean(xs), "trimmed_mean": mean(keep)} if xs else None
+
+    flag = lambda r: (r.get("first") or "").strip().lower() in ("1", "true", "yes", "y")
+    known = [r for r in pay if r.get("first")]
+    split = {"new": average([r for r in known if flag(r)]), "repeat": average([r for r in known if not flag(r)])}
+
     def partial(m):
         y, mo = map(int, m.split("-"))
         nxt = date(y + mo // 12, mo % 12 + 1, 1)
@@ -194,6 +216,7 @@ def revenue(rows: list[dict]) -> dict:
         "mean": mean(amounts), "median": median(amounts), "trimmed_mean": mean(amounts[:len(amounts) - cut]),
         "top_share": top / total, "top_payers": max(1, math.ceil(len(by_user) * .01)),
         "repeat_payers": sum(n > 1 for n in Counter(r["user"] for r in pay).values()) / len(by_user),
+        "split": split, "again": paid_again(pay, {r["user"]: r["date"] for r in known if flag(r)}, last),
         "months": [{"month": k, "revenue": round(v["revenue"], 2), "orders": v["orders"], "payers": len(v["payers"]),
                     "new_payer_revenue": round(v["new"], 2), "partial": partial(k)} for k, v in sorted(months.items())],
     }

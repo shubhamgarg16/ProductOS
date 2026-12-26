@@ -1,7 +1,8 @@
 export type Origin = "demo" | "uploaded";
 export type Basis = "measured" | "inferred" | "assumption";
 export type AgentId = "strategy" | "analytics" | "customer" | "prd" | "competitive";
-export type Workspace = { id: string; name: string; origin: Origin; description: string };
+export type Workspace = { id: string; slug: string | null; name: string; origin: Origin; description: string };
+export type Product = { folder: string; context: string; findings: number; sync: { available: boolean; queries: string[]; running: boolean; results: Record<string, { ok: boolean; at: string; message: string }> } };
 export type Agent = { id: AgentId; name: string; description: string; needs: string; example: string };
 export type Status = { mode: "demo" | "live"; on_plan: boolean; claude_code_found: boolean | null; model: string | null; anthropic_key_set: boolean; github_token_set: boolean; spent_today_usd: number; daily_limit_usd: number; max_upload_mb: number };
 export type Evidence = { id: string; label: string; value: number | null; display: string; method: string; source: string; origin: Origin | "web" };

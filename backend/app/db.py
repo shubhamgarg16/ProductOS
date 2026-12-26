@@ -27,6 +27,7 @@ class Workspace(Base):
     __tablename__ = "workspaces"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     name: Mapped[str] = mapped_column(String(120))
+    slug: Mapped[str | None] = mapped_column(String(60), unique=True, index=True)  # its folder in products/
     origin: Mapped[str] = mapped_column(String(10))  # demo | uploaded
     description: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

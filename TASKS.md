@@ -13,6 +13,7 @@
 - [x] Copilot: route, analysts in parallel, builders, combined answer
 - [x] Demo mode
 - [~] Claude API mode: tested with a local stand-in, not the live API
+- [x] Several products, each with a local folder, context file and data files
 - [x] Claude plan mode: one copilot question and one PRD run for real
 - [~] Web research on competitors: same limit
 

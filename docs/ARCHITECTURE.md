@@ -39,7 +39,9 @@ flowchart LR
 | `backend/app/analysis/` | Metrics, feedback, roadmap and competitor calculations. No database or AI |
 | `backend/app/agents/` | Agents, copilot, output schemas, evidence check, Claude client |
 | `backend/app/datasets.py` | CSV parsing, column detection, row checks |
-| `backend/app/sample.py` | The synthetic workspace and its planted patterns |
+| `backend/app/products.py` | Product folders: context file, data files, loading |
+| `backend/app/sync.py` | Optional refresh of data files from Metabase |
+| `backend/app/sample.py` | The synthetic product and its planted patterns |
 | `backend/app/actions.py` | The only code that writes to an outside service |
 | `backend/evals/` | Evaluations with known answers |
 | `frontend/` | Dashboard |

@@ -6,7 +6,7 @@ CSV with a header row. Comma, semicolon, tab and pipe separators work. Fields in
 |---|---|---|
 | events | **user_id**, **event_date**, event_name, feature | Without `event_name`, every row counts as use |
 | users | **user_id**, **signup_date**, segment | Without this file, join dates come from sign-up events, or from the first event seen |
-| revenue | **user_id**, **payment_date**, **amount** | Negative amounts are refunds. Use one currency |
+| revenue | **user_id**, **payment_date**, **amount**, is_first | Negative amounts are refunds. Use one currency. `is_first` (1 or 0) marks a customer's first ever payment, and adds new against repeat averages and the 30-day repeat rate |
 | feedback | **text**, user_id, date, rating, source | Without `user_id`, one person writing often looks like many |
 | roadmap | **item**, **reach**, **impact**, **confidence**, **effort**, theme, description | Confidence as 0.8 or 80. Effort in person-weeks |
 | competitors | **competitor**, **feature**, **support**, **is_us**, source, observed_on, theme | Support: yes, partial or no. `is_us`: yes on your own rows |
