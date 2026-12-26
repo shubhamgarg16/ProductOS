@@ -159,6 +159,7 @@ NEXT = {"analytics": "recommendations", "customer": "opportunities", "competitiv
 def compose(res: dict) -> CopilotOutput:
     """Demo answer: the specialists' own top points, strategy first, with nothing added."""
     points, steps, seen = [], [], set()
+    facts = lambda c: {i.split(".", 1)[-1] for i in c["evidence_ids"] if ".quote_" not in i}
     order = [a for a in ("strategy", "prd", "analytics", "customer", "competitive") if a in res]
     for a in order:
         o = res[a]["output"]
@@ -166,9 +167,9 @@ def compose(res: dict) -> CopilotOutput:
         # Lead with the points the specialist put in its own summary.
         items = sorted(items, key=lambda c: (c.get("text") or c.get("problem", ""))[:40] not in o["summary"])
         # A colleague may already have made the same point from the same data.
-        items = [c for c in items if len(order) == 1 or not (c["evidence_ids"] and {i.split(".", 1)[-1] for i in c["evidence_ids"]} <= seen)]
+        items = [c for c in items if len(order) == 1 or not (c["evidence_ids"] and facts(c) <= seen)]
         for c in items[:2 if len(order) > 1 else 5]:
-            seen |= {i.split(".", 1)[-1] for i in c["evidence_ids"]}
+            seen |= facts(c)
             text = c.get("text") or f"{c['theme']}: {c['problem']}"
             points.append(KeyPoint(text=text, basis=c["basis"], evidence_ids=c["evidence_ids"], agent=a))
         steps += [Recommendation(**r) for r in o.get(NEXT.get(a, ""), [])[:1]]

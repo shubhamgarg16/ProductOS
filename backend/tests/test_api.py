@@ -74,6 +74,8 @@ def test_copilot_runs_analysts_then_strategy_and_keeps_history(api, demo, ask):
     assert {p["agent"] for p in run["output"]["key_points"]} == set(kids)
     ids = {e["id"] for e in run["evidence"]}
     assert all(set(p["evidence_ids"]) <= ids for p in run["output"]["key_points"])
+    about = [tuple(i.split(".")[1] for i in p["evidence_ids"] if ".quote_" not in i) for p in run["output"]["key_points"]]
+    assert len(about) == len(set(about)), "the same point is made twice"
     assert any(r["id"] == run["id"] for r in api.get(f"/api/workspaces/{demo}/runs").json()["runs"])
 
 
